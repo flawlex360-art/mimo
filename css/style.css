@@ -1950,6 +1950,11 @@ footer {
     align-items: center;
     gap: 1.5rem;
     padding-bottom: 0;
+    pointer-events: none;
+}
+
+.side-element a {
+    pointer-events: auto;
 }
 
 .side-left {

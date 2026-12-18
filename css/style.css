@@ -232,7 +232,7 @@ img {
 .hero-bg {
     position: absolute;
     inset: 0;
-    background-image: url('../assets/images/hero-bg.png');
+    background-image: url('../assets/images/hero-bg-opt.jpg');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;
@@ -608,7 +608,7 @@ img {
 .page-hero .hero-bg {
     position: absolute;
     inset: 0;
-    background-image: url('../assets/images/hero-bg.png');
+    background-image: url('../assets/images/hero-bg-opt.jpg');
     background-size: cover;
     background-position: center;
     background-repeat: no-repeat;

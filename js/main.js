@@ -259,8 +259,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (navToggle && navLinks) {
         navToggle.addEventListener('click', () => {
-            navLinks.classList.toggle('is-open');
+            const isOpen = navLinks.classList.toggle('is-open');
             navToggle.classList.toggle('is-active');
+            navToggle.setAttribute('aria-expanded', String(isOpen));
         });
 
         // Close menu when clicking a link
@@ -268,11 +269,10 @@ document.addEventListener('DOMContentLoaded', () => {
             link.addEventListener('click', () => {
                 navLinks.classList.remove('is-open');
                 navToggle.classList.remove('is-active');
+                navToggle.setAttribute('aria-expanded', 'false');
             });
         });
     }
-});
-
 
     // ── Lucide Icons Init ──────────────────────────────────────────
     if (typeof lucide !== 'undefined') {
@@ -284,7 +284,7 @@ document.addEventListener('DOMContentLoaded', () => {
         card.style.cursor = 'pointer';
         card.addEventListener('click', function(e) {
             // Prevent if clicking a link inside
-            if(e.target.tagName.toLowerCase() === 'a') return;
+            if (e.target.closest('a')) return;
             
             // Remove class if it's already there to retrigger animation
             this.classList.remove('animate-pop');
@@ -298,3 +298,4 @@ document.addEventListener('DOMContentLoaded', () => {
             }, 400);
         });
     });
+});

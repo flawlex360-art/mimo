@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin Portal | Flawlex Technologies</title>
+    <link rel="icon" type="image/png" href="assets/images/icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Questrial&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="admin-body">
+
+    <nav class="navbar">
+        <a href="index.html" class="nav-logo">
+            <img src="assets/images/icon.png" alt="Flawlex" class="nav-logo-img">
+            <span>Flawlex Technologies</span>
+        </a>
+        <div class="nav-links">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="services.html" class="nav-link">Services</a>
+            <a href="portfolio.html" class="nav-link">Portfolio</a>
+            <a href="about.html" class="nav-link">About</a>
+            <a href="stem.html" class="nav-link">STEM</a>
+            <a href="contact.html" class="nav-link">Contact</a>
+        </div>
+        <button class="nav-toggle" aria-label="Toggle menu" aria-expanded="false">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </nav>
+
+    <main class="admin-main">
+        <div class="container">
+
+            <!-- Login View -->
+            <section id="adminLoginSection" class="admin-login-wrap" aria-label="Admin Sign In">
+                <div class="admin-card admin-login-card">
+                    <div class="admin-login-brand">
+                        <img src="assets/images/icon.png" alt="Flawlex Technologies" class="admin-login-logo">
+                        <h1>Admin Portal</h1>
+                        <p>Sign in to manage client communications via mNotify</p>
+                    </div>
+
+                    <div id="loginError" class="admin-alert admin-alert--error" role="alert" hidden></div>
+
+                    <form id="loginForm" class="admin-form" autocomplete="on" novalidate>
+                        <div class="form-group">
+                            <label for="loginUsername">Username / Email</label>
+                            <input type="text" id="loginUsername" name="username" placeholder="eli@flawlex.online" autocomplete="username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="loginPassword">Password</label>
+                            <div class="admin-password-wrap">
+                                <input type="password" id="loginPassword" name="password" placeholder="Enter admin password" autocomplete="current-password" required>
+                                <button type="button" id="togglePasswordBtn" class="admin-icon-btn" aria-label="Show password">
+                                    <i data-lucide="eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" id="loginSubmitBtn" class="btn btn--primary admin-submit-btn">
+                            Sign In
+                        </button>
+                    </form>
+
+                    <p class="admin-login-note">
+                        Protected by server-side session authentication. Default Sender ID: <strong>WebSBA</strong>.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Dashboard View -->
+            <section id="adminDashboardSection" class="admin-dashboard" hidden aria-label="Admin Dashboard">
+                <header class="admin-header admin-card">
+                    <div class="admin-header-info">
+                        <div class="admin-eyebrow">Flawlex Admin Workspace</div>
+                        <h1>Client SMS Center</h1>
+                        <p class="admin-signed-in">Signed in as <strong id="signedInUser">eli@flawlex.online</strong></p>
+                    </div>
+                    <div class="admin-header-stats">
+                        <div class="admin-stat-pill">
+                            <span class="admin-stat-label">mNotify Balance</span>
+                            <strong id="statBalance" class="admin-stat-value">—</strong>
+                        </div>
+                        <div class="admin-stat-pill">
+                            <span class="admin-stat-label">Sender ID</span>
+                            <span class="admin-sender-row">
+                                <strong id="statSenderId" class="admin-stat-value">WebSBA</strong>
+                                <span id="statSenderStatus" class="admin-badge admin-badge--neutral">Checking</span>
+                            </span>
+                        </div>
+                    </div>
+                    <div class="admin-header-actions">
+                        <button type="button" id="refreshGatewayBtn" class="btn admin-btn-sm">
+                            <i data-lucide="refresh-cw"></i>
+                            <span>Refresh</span>
+                        </button>
+                        <button type="button" id="logoutBtn" class="btn admin-btn-sm admin-btn-outline">
+                            <i data-lucide="log-out"></i>
+                            <span>Sign Out</span>
+                        </button>
+                    </div>
+                </header>
+
+                <div id="gatewayAlert" class="admin-alert admin-alert--warning" role="alert" hidden></div>
+
+                <!-- Workspace Tabs -->
+                <div class="admin-tabs" role="tablist" aria-label="Admin sections">
+                    <button type="button" class="admin-tab is-active" data-tab="compose" role="tab" aria-selected="true" aria-controls="tabCompose">
+                        <i data-lucide="message-square"></i>
+                        <span>Send SMS</span>
+                    </button>
+                    <button type="button" class="admin-tab" data-tab="clients" role="tab" aria-selected="false" aria-controls="tabClients">
+                        <i data-lucide="users"></i>
+                        <span>Clients (<span id="tabClientsCount">0</span>)</span>
+                    </button>
+                    <button type="button" class="admin-tab" data-tab="history" role="tab" aria-selected="false" aria-controls="tabHistory">
+                        <i data-lucide="history"></i>
+                        <span>Sent Log (<span id="tabHistoryCount">0</span>)</span>
+                    </button>
+                </div>
+
+                <!-- Tab 1: Send SMS -->
+                <div id="tabCompose" class="admin-tab-panel is-active" role="tabpanel">
+                    <div class="admin-compose-grid">
+                        <div class="admin-card">
+                            <div class="admin-card-head">
+                                <h2>Compose Message</h2>
+                                <div class="admin-mode-switch" role="group" aria-label="Recipient mode">
+                                    <button type="button" class="admin-mode-btn is-active" data-mode="single">Single Client</button>
+                                    <button type="button" class="admin-mode-btn" data-mode="bulk">Bulk / Selected</button>
+                                </div>
+                            </div>
+
+                            <form id="smsForm" class="admin-form" novalidate>
+                                <!-- Single Client Fields -->
+                                <div id="singleRecipientFields" class="admin-form-row">
+                                    <div class="form-group">
+                                        <label for="singleName">Client Name <span class="admin-muted">(optional, for {name})</span></label>
+                                        <input type="text" id="singleName" placeholder="e.g. Kwame Mensah">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="singlePhone">Phone Number</label>
+                                        <input type="tel" id="singlePhone" placeholder="e.g. 059 266 4865 or +233592664865">
+                                    </div>
+                                </div>
+
+                                <!-- Bulk Client Fields -->
+                                <div id="bulkRecipientFields" class="admin-bulk-box" hidden>
+                                    <div class="admin-bulk-summary">
+                                        <span id="bulkSelectedSummary">0 clients selected from directory</span>
+                                        <div class="admin-bulk-actions">
+                                            <button type="button" id="bulkSelectAllBtn" class="admin-link-btn">Select All</button>
+                                            <button type="button" id="bulkClearSelBtn" class="admin-link-btn">Clear</button>
+                                            <button type="button" id="bulkOpenClientsBtn" class="admin-link-btn">Manage Clients</button>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="bulkExtraInput">Extra Numbers <span class="admin-muted">(comma or newline separated; supports "Name, Phone")</span></label>
+                                        <textarea id="bulkExtraInput" rows="3" placeholder="0592664865&#10;Ama Owusu, 0241234567"></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="admin-form-row">
+                                    <div class="form-group">
+                                        <label for="senderIdInput">Sender ID <span class="admin-muted">(max 11 chars)</span></label>
+                                        <div class="admin-sender-input-wrap">
+                                            <input type="text" id="senderIdInput" value="WebSBA" maxlength="11" readonly>
+                                            <button type="button" id="toggleSenderEditBtn" class="btn admin-btn-sm admin-btn-outline">Edit</button>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="templateSelect">Client Template</label>
+                                        <select id="templateSelect">
+                                            <option value="custom">Custom Message</option>
+                                            <option value="project_update">Project Update</option>
+                                            <option value="payment_reminder">Invoice / Payment Reminder</option>
+                                            <option value="meeting_reminder">Meeting Reminder</option>
+                                            <option value="support_notice">Support / Maintenance Notice</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <div class="admin-label-row">
+                                        <label for="smsMessageInput">Message</label>
+                                        <button type="button" id="insertNameChipBtn" class="admin-chip">+ {name}</button>
+                                    </div>
+                                    <textarea id="smsMessageInput" rows="5" placeholder="Hello {name}, this is Flawlex Technologies..."></textarea>
+                                    <div class="admin-meter">
+                                        <span id="meterChars">0 chars</span>
+                                        <span id="meterEncoding">GSM-7</span>
+                                        <span id="meterUnits">0 SMS unit(s)</span>
+                                        <span id="meterTotal">Total est.: <strong>0 credit(s)</strong></span>
+                                    </div>
+                                </div>
+
+                                <div id="sendResultBanner" class="admin-alert" role="status" hidden></div>
+
+                                <div class="admin-form-actions">
+                                    <button type="submit" id="sendSmsBtn" class="btn btn--primary">
+                                        <i data-lucide="send"></i>
+                                        <span>Send SMS</span>
+                                    </button>
+                                    <button type="button" id="clearComposeBtn" class="btn admin-btn-outline">Clear</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <aside class="admin-card admin-preview-card">
+                            <h2>Live SMS Preview</h2>
+                            <p class="admin-muted">How the message appears to the first recipient:</p>
+                            <div class="admin-phone-bubble">
+                                <div class="admin-phone-sender" id="previewSender">WebSBA</div>
+                                <div class="admin-phone-text" id="previewText">Your message preview will appear here...</div>
+                            </div>
+                            <div class="admin-preview-meta">
+                                <div><span>Recipients:</span> <strong id="previewRecipientCount">0</strong></div>
+                                <div><span>Est. Credits:</span> <strong id="previewCredits">0</strong></div>
+                                <div><span>Gateway:</span> <strong id="previewGateway">mNotify Ghana</strong></div>
+                            </div>
+                            <div class="admin-tips">
+                                <h3>Quick Tips</h3>
+                                <ul>
+                                    <li>Ghana numbers like <code>059 266 4865</code> are automatically formatted to <code>233592664865</code>.</li>
+                                    <li>Standard GSM-7 messages allow <strong>160 chars</strong> per credit (153/credit when multi-part).</li>
+                                    <li>Emojis switch encoding to Unicode (70 chars/credit).</li>
+                                </ul>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Client Directory -->
+                <div id="tabClients" class="admin-tab-panel" role="tabpanel" hidden>
+                    <div class="admin-card">
+                        <div class="admin-card-head">
+                            <div>
+                                <h2>Client Directory</h2>
+                                <p class="admin-muted">Stored locally in this browser for fast single and bulk SMS.</p>
+                            </div>
+                            <div class="admin-inline-actions">
+                                <button type="button" id="togglePasteImportBtn" class="btn admin-btn-sm admin-btn-outline">
+                                    <i data-lucide="clipboard-paste"></i>
+                                    <span>Paste Import</span>
+                                </button>
+                                <button type="button" id="exportClientsCsvBtn" class="btn admin-btn-sm admin-btn-outline">
+                                    <i data-lucide="download"></i>
+                                    <span>CSV</span>
+                                </button>
+                                <button type="button" id="exportClientsJsonBtn" class="btn admin-btn-sm admin-btn-outline">
+                                    <i data-lucide="file-json"></i>
+                                    <span>JSON</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="pasteImportPanel" class="admin-paste-panel" hidden>
+                            <label for="pasteImportInput">Paste one client per line: <code>Name, Phone, Company</code> (or just <code>Name, Phone</code>)</label>
+                            <textarea id="pasteImportInput" rows="4" placeholder="Kwame Mensah, 0592664865, Kpando Tech&#10;Ama Owusu, 0241234567"></textarea>
+                            <div class="admin-inline-actions">
+                                <button type="button" id="runPasteImportBtn" class="btn admin-btn-sm btn--primary">Import Clients</button>
+                                <button type="button" id="cancelPasteImportBtn" class="btn admin-btn-sm admin-btn-outline">Cancel</button>
+                            </div>
+                        </div>
+
+                        <form id="clientForm" class="admin-client-form" novalidate>
+                            <input type="hidden" id="clientEditId">
+                            <input type="text" id="clientNameInput" placeholder="Client Name" required>
+                            <input type="tel" id="clientPhoneInput" placeholder="Phone (e.g. 0592664865)" required>
+                            <input type="text" id="clientCompanyInput" placeholder="Company / Tag">
+                            <input type="text" id="clientNotesInput" placeholder="Notes (optional)">
+                            <button type="submit" id="clientSaveBtn" class="btn btn--primary admin-btn-sm">Add Client</button>
+                            <button type="button" id="clientCancelEditBtn" class="btn admin-btn-sm admin-btn-outline" hidden>Cancel</button>
+                        </form>
+
+                        <div class="admin-toolbar">
+                            <input type="search" id="clientSearchInput" class="admin-search" placeholder="Search clients by name, phone, or company...">
+                            <button type="button" id="textSelectedClientsBtn" class="btn btn--primary admin-btn-sm">
+                                <i data-lucide="send"></i>
+                                <span>Text Selected (<span id="selectedClientsBadge">0</span>)</span>
+                            </button>
+                        </div>
+
+                        <div class="admin-table-wrap">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th class="admin-col-check"><input type="checkbox" id="clientsCheckAll" aria-label="Select all clients"></th>
+                                        <th>Name</th>
+                                        <th>Phone</th>
+                                        <th>Company / Tag</th>
+                                        <th>Notes</th>
+                                        <th class="admin-col-actions">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="clientsTableBody">
+                                    <tr><td colspan="6" class="admin-empty">No clients saved yet. Add a client above or use Paste Import.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab 3: Sent Log -->
+                <div id="tabHistory" class="admin-tab-panel" role="tabpanel" hidden>
+                    <div class="admin-card">
+                        <div class="admin-card-head">
+                            <div>
+                                <h2>Sent SMS Log</h2>
+                                <p class="admin-muted">Local dispatch history for this browser.</p>
+                            </div>
+                            <div class="admin-inline-actions">
+                                <button type="button" id="exportHistoryCsvBtn" class="btn admin-btn-sm admin-btn-outline">
+                                    <i data-lucide="download"></i>
+                                    <span>Export CSV</span>
+                                </button>
+                                <button type="button" id="clearHistoryBtn" class="btn admin-btn-sm admin-btn-outline admin-btn-danger">
+                                    <i data-lucide="trash-2"></i>
+                                    <span>Clear Log</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="admin-table-wrap">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Sender</th>
+                                        <th>Recipients</th>
+                                        <th>Message</th>
+                                        <th>Result</th>
+                                        <th>Credits</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody">
+                                    <tr><td colspan="6" class="admin-empty">No SMS messages sent from this browser yet.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2026 Flawlex Technologies. All rights reserved.</p>
+                <p>Admin Portal</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

@@ -24,6 +24,8 @@ function parseBody(req) {
 }
 
 module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+
   if (req.method === 'GET') {
     const authConfig = getAuthConfig();
     const session = getAuthenticatedAdmin(req);

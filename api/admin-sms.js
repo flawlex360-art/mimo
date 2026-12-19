@@ -41,6 +41,8 @@ function normalizeMessages(body) {
 }
 
 module.exports = async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+
   const session = requireAdmin(req, res);
   if (!session) return;
 

@@ -2332,6 +2332,10 @@ footer {
 }
 
 /* ── Admin Portal ─────────────────────────────────────────────── */
+[hidden] {
+    display: none !important;
+}
+
 .admin-body {
     background: #fcfaf8;
     color: #26251e;

@@ -152,6 +152,7 @@
         }
         const res = await fetch(path, {
             credentials: 'same-origin',
+            cache: 'no-store',
             headers: {
                 'Content-Type': 'application/json',
                 ...(options.headers || {}),
@@ -186,6 +187,7 @@
         renderClients();
         renderHistory();
         refreshIcons();
+        window.scrollTo({ top: 0, behavior: 'instant' });
         loadGatewayStatus();
     }
 
